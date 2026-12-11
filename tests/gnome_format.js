@@ -72,4 +72,33 @@ check(result.includes('gnome-shell'), 'renders top process');
 check(!result.includes('Disk write by process'), 'respects hidden disk-io toggle');
 check(formatMonitor(data, {colors: theme.colors, styleSpec: theme.styleSpec, visible: () => false}) === '', 'hidden sections return empty string');
 
+// CPU usage and load average are independent choices.
+const only = (...keys) => ({visible: key => keys.includes(key)});
+const loadOnly = formatMonitor(data, only('load'));
+check(loadOnly.includes('1.10') && !loadOnly.includes('CPU'), 'load-only does not render CPU');
+const cpuOnly = formatMonitor(data, only('cpu'));
+check(cpuOnly.includes('CPU') && cpuOnly.includes('42%') && !cpuOnly.includes('1.10'),
+    'CPU renders a percentage independently from load');
+
+// Long interface names and a full history must not push the network graph
+// past the monitor's 32-column section rule.
+const wideNet = {
+    ...data,
+    network: {name: 'wlp0s20f3abcdef'},
+    rx: '1023.9 MiB/s',
+    tx: '1023.9 MiB/s',
+    netHistory: Array.from({length: 16}, (_, i) => i + 1),
+};
+const netRows = formatMonitor(wideNet, only('net', 'sparklines'))
+    .replace(/<[^>]*>/g, '').split('\n');
+check(netRows.length === 3 && netRows.every(row => Array.from(row).length <= 32),
+    'network speeds and a full sparkline fit within the section width');
+check(netRows[0].includes('DL 1023.9 MiB/s') && netRows[1].includes('UL 1023.9 MiB/s'),
+    'network transfer rates remain visible without truncation');
+check(netRows[2].startsWith('NET ') && Array.from(netRows[2].slice(4)).length === 16,
+    'aggregate network history has a dedicated line and keeps all samples');
+check(!formatMonitor(wideNet, only('net')).includes('NET '), 'network graph respects sparklines toggle');
+check(!formatMonitor({...wideNet, netHistory: [42]}, only('net', 'sparklines')).includes('NET '),
+    'network graph waits for enough samples');
+
 log('GNOME format & theme: OK');

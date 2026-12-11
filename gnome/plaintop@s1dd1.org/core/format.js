@@ -171,14 +171,13 @@ export function formatMonitor(data, options = {}) {
             lines.push(fg(`${_('uptime')} `) + val(data.uptime));
         }
         if (visible('net') && data.network) {
-            const spark = visible('sparklines') && data.netHistory?.length > 1
-                ? '  ' + sparkline(data.netHistory)
-                : '';
             lines.push(
-                dim(`${data.network.name}  DL `) + val(data.rx || '—') +
-                dim('  UL ') + val(data.tx || '—') +
-                (spark ? val(spark) : '')
+                dim(`${data.network.name}  DL `) + val(data.rx || '—'),
+                dim('  UL ') + val(data.tx || '—')
             );
+            if (visible('sparklines') && data.netHistory?.length > 1) {
+                lines.push(dim('NET ') + val(sparkline(data.netHistory)));
+            }
         }
         if (showBat) {
             for (const b of data.batteries) {
