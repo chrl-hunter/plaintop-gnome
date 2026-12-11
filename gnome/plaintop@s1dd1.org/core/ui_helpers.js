@@ -1,8 +1,20 @@
 // Shared GNOME Shell layout, styling, and desktop theme listeners for Plaintop widgets.
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {resolveTheme} from './theme.js';
+
+// GNOME 48 added orientation; GNOME 51 removed the legacy vertical property.
+const BOX_LAYOUT_HAS_ORIENTATION = Boolean(St.BoxLayout.find_property('orientation'));
+
+export function createBoxLayout(vertical, properties = {}) {
+    const direction = BOX_LAYOUT_HAS_ORIENTATION
+        ? {orientation: vertical ? Clutter.Orientation.VERTICAL : Clutter.Orientation.HORIZONTAL}
+        : {vertical};
+    return new St.BoxLayout({...properties, ...direction});
+}
 
 export function readDesktopThemeHints(ifaceSettings) {
     let preferDark = true;

@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {
     applyBoxAndLabelTheme,
     connectThemeSource,
+    createBoxLayout,
     positionBox,
     resolveWidgetTheme,
 } from '../core/ui_helpers.js';
@@ -51,9 +52,8 @@ export class WeatherWidget {
         const langs = GLib.get_language_names();
         this._locale = (langs && langs[0] && langs[0] !== 'C') ? langs[0].replace(/_/g, '-').split('.')[0] : '';
 
-        this._box = new St.BoxLayout({
+        this._box = createBoxLayout(false, {
             style_class: 'plaintop-box',
-            vertical: false,
             reactive: false,
             can_focus: false,
         });

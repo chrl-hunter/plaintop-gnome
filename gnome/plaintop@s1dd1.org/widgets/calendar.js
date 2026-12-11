@@ -14,6 +14,7 @@ import {
 import {
     applyBoxAndLabelTheme,
     connectThemeSource,
+    createBoxLayout,
     positionBox,
     resolveWidgetTheme,
 } from '../core/ui_helpers.js';
@@ -55,9 +56,8 @@ export class CalendarWidget {
         this._todayKey = dayKey(new Date());
         this._lastSyncMin = 0;
 
-        this._box = new St.BoxLayout({
+        this._box = createBoxLayout(true, {
             style_class: 'plaintop-box',
-            vertical: true,
             reactive: false,
             can_focus: false,
         });
@@ -68,9 +68,8 @@ export class CalendarWidget {
         });
         this._box.add_child(this._label);
 
-        this._bar = new St.BoxLayout({
+        this._bar = createBoxLayout(false, {
             style_class: 'plaintop-calendar-bar',
-            vertical: false,
             reactive: false,
         });
         this._btnAdd = new St.Button({

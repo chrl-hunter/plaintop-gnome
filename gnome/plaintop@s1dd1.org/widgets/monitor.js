@@ -26,6 +26,7 @@ import {
 import {
     applyBoxAndLabelTheme,
     connectThemeSource,
+    createBoxLayout,
     positionBox,
     resolveWidgetTheme,
 } from '../core/ui_helpers.js';
@@ -61,9 +62,8 @@ export class MonitorWidget {
 
     enable() {
         this._cancel = new Gio.Cancellable();
-        this._box = new St.BoxLayout({
+        this._box = createBoxLayout(true, {
             style_class: 'plaintop-box',
-            vertical: true,
             reactive: false,
             can_focus: false,
         });

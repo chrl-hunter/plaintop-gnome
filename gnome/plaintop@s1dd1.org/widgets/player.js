@@ -8,6 +8,7 @@ import {formatPlayer, pickPlayer} from '../core/player_format.js';
 import {
     applyBoxAndLabelTheme,
     connectThemeSource,
+    createBoxLayout,
     positionBox,
     resolveWidgetTheme,
 } from '../core/ui_helpers.js';
@@ -65,9 +66,8 @@ export class PlayerWidget {
 
     enable() {
         this._cancel = new Gio.Cancellable();
-        this._box = new St.BoxLayout({
+        this._box = createBoxLayout(true, {
             style_class: 'plaintop-box',
-            vertical: true,
             reactive: false,
             can_focus: false,
         });
@@ -78,9 +78,8 @@ export class PlayerWidget {
         });
         this._box.add_child(this._label);
 
-        this._controlsRow = new St.BoxLayout({
+        this._controlsRow = createBoxLayout(false, {
             style_class: 'plaintop-player-controls',
-            vertical: false,
             reactive: false,
         });
         this._btnPrev = this._makeBtn('⏮', () => this._callMethod('Previous'));
